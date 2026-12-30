@@ -278,9 +278,11 @@
 
   /* ---------- Подсказки ---------- */
 
+  let sayTimer;
   function say(text) {
     caption.classList.remove('show');
-    if (text) setTimeout(() => { caption.textContent = text; caption.classList.add('show'); }, 500);
+    clearTimeout(sayTimer);
+    if (text) sayTimer = setTimeout(() => { caption.textContent = text; caption.classList.add('show'); }, 500);
   }
 
   function armHint() {
@@ -322,7 +324,7 @@
     lightBulbs(bulbs, 300, 60, 2.2);
     const r = treeRect();
     FX.sparkle(r.left + r.width / 2, r.top + r.width * 0.1, 50);
-    FX.fireworks(22000);
+    FX.fireworks(22000, true);
     await wait(5200);
     envelope.hidden = false;
     Sound.chime(77);

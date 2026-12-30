@@ -5,7 +5,10 @@ const FX = (() => {
   const b = back.getContext('2d'), f = front.getContext('2d');
   const rnd = (a, z) => a + Math.random() * (z - a);
   const COLORS = ['#ffd166', '#ff8f70', '#ff6f91', '#9fd8ff', '#c8f2b0', '#fff1c9'];
-  let W = 0, H = 0, last = 0, starTarget = 0.12, starLevel = 0.12, showUntil = 0, nextRocket = 0;
+  let W = 0, H = 0, last = 0, starTarget = 0.12, starLevel = 0.12, showUntil = 0, nextRocket = 0, showStart = 0;
+
+  // Первые секунды салют звучит громко, потом уходит в фон, чтобы не мешать читать письмо
+  const loudness = () => Math.max(0.12, Math.min(1, 1 - (performance.now() - showStart - 5000) / 2500));
 
   const stars = Array.from({ length: 130 }, () => ({
     x: Math.random(), y: Math.random() ** 1.3 * 0.62, r: rnd(0.6, 1.9), p: rnd(0, 6.3), late: Math.random(),
@@ -56,13 +59,14 @@ const FX = (() => {
       const a = (i / n) * 6.284 + rnd(-0.05, 0.05), v = power * (i % 3 ? rnd(0.85, 1) : rnd(0.4, 0.6));
       sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, k: rnd(0.45, 0.7), c: i % 3 ? c : c2 });
     }
-    Sound.boom();
+    Sound.boom(loudness());
   }
 
   function drawFireworks(dt, now) {
     if (now < showUntil && now > nextRocket) {
       nextRocket = now + (calm ? 2500 : rnd(420, 1050));
       rockets.push({ x: W * rnd(0.08, 0.92), y: H * 0.72, ty: H * rnd(0.08, 0.36) });
+      Sound.whistle(loudness());
     }
     b.fillStyle = '#ffe9b0';
     rockets = rockets.filter((r) => {
@@ -146,6 +150,8 @@ const FX = (() => {
     note(x, y, size) {
       notes.push({ x, y, s: size, dx: rnd(-22, 22), p: rnd(0, 6.3), t: 0, c: COLORS[Math.floor(rnd(0, COLORS.length))] });
     },
-    fireworks(ms) { showUntil = performance.now() + ms; nextRocket = 0; },
+    fireworks(ms, loud) {
+      showStart = loud ? performance.now() : -1e6;
+      showUntil = performance.now() + ms; nextRocket = 0; },
   };
 })();
